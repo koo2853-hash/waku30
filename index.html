@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WAKU 30</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a class="back-pill" href="../../index.html">←</a>
+      <strong>WAKU <span>30</span></strong>
+    </div>
+    <div class="top-stats">
+      <span class="pill" id="hud-day">D-1</span>
+      <span class="pill">🪙 <b id="hud-coins">150</b></span>
+      <button class="icon-btn" id="btn-sound" title="효과음">🔊</button>
+      <button class="icon-btn" id="btn-backup" title="백업">💾</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- LEFT: COMPACT TAMAGOTCHI DEVICE -->
+    <section class="device-col">
+      <div class="device-wrap">
+        <div class="keyring-anchor" id="keyring-anchor">
+          <div class="metal-ring"></div>
+          <div class="keyring-chain" id="keyring-chain"></div>
+        </div>
+
+        <div class="tama-shell shell-clear-pink" id="tama-shell">
+          <div class="shell-wings" id="shell-wings" hidden>
+            <span class="shell-wing shell-wing-left" id="wing-left">🪽</span>
+            <span class="shell-wing shell-wing-right" id="wing-right">🪽</span>
+          </div>
+          <div class="shell-gloss" aria-hidden="true"></div>
+          <div class="shell-logo">✦ WAKU 30 ✦</div>
+          <div class="sticker-layer" id="sticker-layer"></div>
+
+          <div class="lcd-bezel">
+            <div class="lcd-screen-wrap" id="lcd-screen-wrap">
+              <canvas id="lcd-canvas" width="240" height="176"></canvas>
+              <div class="lcd-scanlines" aria-hidden="true"></div>
+              <div class="lcd-toast" id="lcd-toast"></div>
+            </div>
+          </div>
+
+          <div class="tama-buttons">
+            <button class="hw-btn" id="hw-a" title="쓰다듬기">♥</button>
+            <button class="hw-btn hw-btn-mid" id="hw-b" title="청소·치료">💊</button>
+            <button class="hw-btn" id="hw-c" title="휴식 신청">🏖️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-Line Compact Status under Device -->
+      <div class="mini-status">
+        <span class="lv-tag" id="chip-stage">Lv.1</span>
+        <strong id="status-monster-name">말랑 블랭크 볼</strong>
+        <div class="stat-dots">
+          <span>🔥<b id="stat-fire">0</b></span>
+          <span>💧<b id="stat-water">0</b></span>
+          <span>🌿<b id="stat-nature">0</b></span>
+          <span>☕<b id="stat-career">0</b></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: 3-TAB MINIMAL PANEL -->
+    <section class="deck-col">
+      <nav class="deck-tabs">
+        <button class="tab-btn active" data-tab="care">✅ 루틴</button>
+        <button class="tab-btn" data-tab="deco">🎀 꾸꾸</button>
+        <button class="tab-btn" data-tab="card">📸 카드·도감</button>
+      </nav>
+
+      <!-- TAB 1: ROUTINE -->
+      <div class="tab-panel active" id="tab-care">
+        <div class="row-head">
+          <strong id="today-date-chip">오늘</strong>
+          <div class="row-right">
+            <span class="count-pill" id="today-progress-badge">0 / 4</span>
+            <button class="tiny-btn" id="btn-rest-toggle" type="button" title="휴식 신청 (패널티 면제)">🏖️ 휴식(<span id="rest-left">3</span>)</button>
+            <button class="tiny-btn" id="btn-undo-last" hidden>↩</button>
+            <button class="tiny-btn tiny-warn" id="btn-sloth-today" title="농땡이(💩/병 테스트)">😈</button>
+          </div>
+        </div>
+
+        <div class="checklist" id="routine-checklist"></div>
+
+        <form class="add-row" id="add-routine-form">
+          <select id="new-routine-axis">
+            <option value="fire">🔥</option>
+            <option value="water">💧</option>
+            <option value="nature">🌿</option>
+            <option value="career">☕</option>
+          </select>
+          <input type="text" id="new-routine-title" placeholder="내 루틴 추가 (갯수 제한 없음)..." maxlength="30" required />
+          <button type="submit" class="go-btn">+</button>
+        </form>
+
+        <!-- Compact 30-Day Mini Stamp Grid -->
+        <div class="stamp-box">
+          <div class="stamp-head">
+            <span>30일</span>
+            <span id="stamp-summary">0 / 30</span>
+          </div>
+          <div class="stamp-grid" id="stamp-grid"></div>
+        </div>
+
+        <!-- Tiny Collapsed Test Controls -->
+        <details class="tiny-demo">
+          <summary>체험 · 리셋</summary>
+          <div class="demo-row">
+            <button class="tiny-btn" id="btn-next-day" type="button">+1일</button>
+            <button class="tiny-btn" id="btn-sim-levelup" type="button">Lv.UP</button>
+            <button class="tiny-btn tiny-warn" id="btn-reset-ball" type="button">리셋</button>
+          </div>
+        </details>
+      </div>
+
+      <!-- TAB 2: MAX 꾸꾸 (4 Clean Subtabs + 1-Click Gacha) -->
+      <div class="tab-panel" id="tab-deco">
+        <div class="deco-bar">
+          <div class="subtabs">
+            <button class="subtab active" data-deco="shells">쉘</button>
+            <button class="subtab" data-deco="stickers">스티커</button>
+            <button class="subtab" data-deco="keyrings">키링</button>
+            <button class="subtab" data-deco="wallpapers">배경</button>
+          </div>
+          <button class="gacha-mini-btn" id="btn-gacha-pull" type="button">🎰 뽑기 (<span id="gacha-cost">🎟️2</span>)</button>
+        </div>
+
+        <div class="sticker-mini-bar" id="sticker-toolbar" hidden>
+          <button class="tiny-btn" id="btn-sticker-tidy" type="button">자동정렬</button>
+          <button class="tiny-btn tiny-warn" id="btn-sticker-clear" type="button">비우기</button>
+        </div>
+
+        <div class="deco-grid" id="deco-grid"></div>
+      </div>
+
+      <!-- TAB 3: PHOTO CARD + MINI DEX -->
+      <div class="tab-panel" id="tab-card">
+        <div class="card-split">
+          <canvas id="photocard-canvas" width="540" height="720"></canvas>
+          <div class="card-form">
+            <input type="text" id="card-trainer-name" value="STRIDER 30" placeholder="닉네임" maxlength="16" />
+            <input type="text" id="card-pet-name" placeholder="와꾸볼 애칭" maxlength="14" />
+            <input type="text" id="card-memo" placeholder="한 줄 회고" maxlength="48" />
+            <div class="frame-row">
+              <button class="tiny-btn active" data-frame="y2k" type="button">Y2K</button>
+              <button class="tiny-btn" data-frame="retro" type="button">레트로</button>
+              <button class="tiny-btn" data-frame="dark" type="button">다크</button>
+            </div>
+            <button class="primary-btn" id="btn-download-card" type="button">⬇ PNG 저장</button>
+            <button class="secondary-btn" id="btn-copy-summary" type="button">📋 텍스트 복사</button>
+            <span class="copy-ok" id="copy-feedback"></span>
+          </div>
+        </div>
+
+        <div class="dex-strip">
+          <div class="stamp-head">
+            <span>개성 도감</span>
+            <span id="dex-count-badge">1 / 14</span>
+          </div>
+          <div class="dex-mini-grid" id="dex-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Level-Up Modal -->
+  <div class="modal-backdrop" id="evo-modal" hidden>
+    <div class="evo-card">
+      <span class="lv-tag" id="evo-tag">Lv.02</span>
+      <h2 id="evo-title">성장!</h2>
+      <canvas id="evo-canvas" width="140" height="140"></canvas>
+      <p id="evo-sub"></p>
+      <button class="primary-btn" id="btn-evo-close" type="button">확인</button>
+    </div>
+  </div>
+
+  <!-- Minimal Backup Modal -->
+  <div class="modal-backdrop" id="backup-modal" hidden>
+    <div class="backup-card">
+      <strong>세이브 백업</strong>
+      <textarea id="backup-textarea" rows="5"></textarea>
+      <div class="demo-row">
+        <button class="tiny-btn" id="btn-backup-copy" type="button">복사</button>
+        <button class="tiny-btn" id="btn-backup-import" type="button">불러오기</button>
+        <button class="tiny-btn" id="btn-backup-close" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./sprites.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
