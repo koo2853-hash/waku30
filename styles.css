@@ -66,9 +66,9 @@ body {
   max-width: 860px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 310px 1fr;
+  grid-template-columns: 320px 1fr;
   gap: 18px;
-  align-items: start;
+  align-items: stretch;
 }
 @media (max-width: 780px) {
   .stage { grid-template-columns: 1fr; justify-items: center; gap: 14px; }
@@ -80,7 +80,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 12px;
 }
 .device-wrap {
   position: relative;
@@ -132,10 +133,10 @@ body {
 
 .tama-shell {
   position: relative;
-  width: 284px;
-  padding: 18px 20px 22px;
+  width: 304px;
+  padding: 22px 22px 26px;
   border-radius: 47% 47% 45% 45% / 41% 41% 52% 52%;
-  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
   border: 3px solid rgba(255,255,255,0.72);
   box-shadow: 0 18px 40px rgba(49,28,92,0.22), inset 0 8px 18px rgba(255,255,255,0.65), inset 0 -12px 22px rgba(35,16,70,0.2);
 }
@@ -183,7 +184,7 @@ body {
 
 /* LCD SCREEN */
 .lcd-bezel {
-  position: relative; z-index: 5; width: 226px;
+  position: relative; z-index: 5; width: 244px;
   background: rgba(255,255,255,0.9); border-radius: 22px; padding: 8px;
   box-shadow: inset 0 2px 8px rgba(45,30,80,0.14);
 }
@@ -270,8 +271,8 @@ body {
   padding: 16px 10px; border: 1.5px dashed #DDD4EE; border-radius: 13px; background: rgba(255,255,255,0.65);
 }
 .routine-item {
-  display: flex; align-items: center; gap: 9px;
-  background: #FFF; border: 1.5px solid #EAE3F8; border-radius: 13px; padding: 9px 10px;
+  display: flex; align-items: center; gap: 8px;
+  background: #FFF; border: 1.5px solid #EAE3F8; border-radius: 12px; padding: 7px 10px;
 }
 .routine-item.checked { background: #FFF6FA; border-color: var(--pink); }
 .ri-check-btn {
@@ -297,7 +298,8 @@ body {
 
 .stamp-box { background: #FFF; border: 1.5px solid var(--border); border-radius: 14px; padding: 10px; }
 .stamp-head { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 7px; }
-.stamp-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.stamp-grid { display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; }
+@media (max-width: 480px) { .stamp-grid { grid-template-columns: repeat(10, 1fr); } }
 .stamp-cell {
   aspect-ratio: 1; border-radius: 7px; background: #F5F2FB; border: 1px solid #E8E1F5;
   font-size: 10px; font-weight: 800; color: #9A90B0; display: grid; place-items: center;
