@@ -552,20 +552,23 @@
     }
 
     // Wide Chubby Dumpling Body (Matte flat + soft bottom crescent shade)
+    function traceBody() {
+      ctx.beginPath();
+      ctx.moveTo(0, -R * 0.86);
+      ctx.bezierCurveTo(R * 0.86, -R * 0.86, R * 1.16, -R * 0.18, R * 1.12, R * 0.34);
+      ctx.bezierCurveTo(R * 1.06, R * 0.86, R * 0.56, R * 0.90, 0, R * 0.90);
+      ctx.bezierCurveTo(-R * 0.56, R * 0.90, -R * 1.06, R * 0.86, -R * 1.12, R * 0.34);
+      ctx.bezierCurveTo(-R * 1.16, -R * 0.18, -R * 0.86, -R * 0.86, 0, -R * 0.86);
+      ctx.closePath();
+    }
+
+    traceBody();
     ctx.fillStyle = fill;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(0, -R * 0.86);
-    ctx.bezierCurveTo(R * 0.86, -R * 0.86, R * 1.16, -R * 0.18, R * 1.12, R * 0.34);
-    ctx.bezierCurveTo(R * 1.06, R * 0.86, R * 0.56, R * 0.90, 0, R * 0.90);
-    ctx.bezierCurveTo(-R * 0.56, R * 0.90, -R * 1.06, R * 0.86, -R * 1.12, R * 0.34);
-    ctx.bezierCurveTo(-R * 1.16, -R * 0.18, -R * 0.86, -R * 0.86, 0, -R * 0.86);
-    ctx.closePath();
     ctx.fill();
 
-    // Subtle matte bottom shadow inside body
+    // Subtle matte bottom shadow clipped cleanly inside body
     ctx.save();
+    traceBody();
     ctx.clip();
     ctx.fillStyle = shadowTint;
     ctx.beginPath();
@@ -573,7 +576,8 @@
     ctx.fill();
     ctx.restore();
 
-    // Clean warm-brown contour stroke
+    // Clean warm-brown contour stroke on the actual body path!
+    traceBody();
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.6;
     ctx.stroke();
