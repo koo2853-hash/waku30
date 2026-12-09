@@ -300,18 +300,26 @@ body {
 
 .stamp-box { background: #FFF; border: 1.5px solid var(--border); border-radius: 14px; padding: 10px; }
 .stamp-head { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 7px; }
-.stamp-grid { display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; }
-@media (max-width: 480px) { .stamp-grid { grid-template-columns: repeat(10, 1fr); } }
+.stamp-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
 .stamp-cell {
-  aspect-ratio: 1; border-radius: 7px; background: #F5F2FB; border: 1px solid #E8E1F5;
-  font-size: 10px; font-weight: 800; color: #9A90B0; display: grid; place-items: center;
+  aspect-ratio: 1; border-radius: 10px; background: #F6F4FA; border: 1.5px solid #EAE4F5;
+  font-size: 12px; font-weight: 800; color: #A096B5; display: grid; place-items: center;
 }
 .stamp-cell.current { border-color: var(--pink); color: var(--pink); background: #FFF0F7; }
-.stamp-cell.done-fire { background: #FFE6DE; }
-.stamp-cell.done-water { background: #DFF0FF; }
-.stamp-cell.done-nature { background: #DCF9E7; }
-.stamp-cell.done-career { background: #FFF2CC; }
-.stamp-cell.done-dark { background: #EAD9FF; }
+.stamp-cell.done-all {
+  background: linear-gradient(135deg, #FF6BA8, #FFB74D);
+  border-color: transparent; color: #FFFFFF; font-size: 15px;
+  box-shadow: 0 3px 10px rgba(255, 107, 168, 0.32);
+}
+.stamp-cell.done-part {
+  background: #E9F9F0; border-color: #8CE0B0; color: #1A8F52; font-size: 14px;
+}
+.stamp-cell.done-rest {
+  background: #EAF4FF; border-color: #9BCEFF; color: #2B7DE9; font-size: 14px;
+}
+.stamp-cell.done-dark {
+  background: #EFEAF7; border-color: #D2C6E8; color: #7C6E99; font-size: 16px;
+}
 
 .tiny-demo { font-size: 11.5px; color: var(--muted); }
 .tiny-demo summary { cursor: pointer; font-weight: 800; }

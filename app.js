@@ -305,14 +305,28 @@
   function renderStamps() {
     let done = 0, html = '';
     const cur = dayNum();
+    const totalRoutines = Math.max(1, state.routines.length);
     for (let d = 1; d <= 30; d++) {
       const log = state.dailyLogs[addDays(state.startDate, d - 1)];
       let cls = 'stamp-cell', icon = d;
-      if (log && log.stamp) {
+      if (log && log.completedIds && log.completedIds.length >= totalRoutines) {
         done++;
-        cls += ` done-${log.stamp}`;
-        icon = AXIS_ICON[log.stamp] || '😈';
-      } else if (d === cur) cls += ' current';
+        cls += ' done-all';
+        icon = '✦';
+      } else if (log && log.completedIds && log.completedIds.length > 0) {
+        done++;
+        cls += ' done-part';
+        icon = '✓';
+      } else if (log && log.stamp === 'rest') {
+        done++;
+        cls += ' done-rest';
+        icon = '☁';
+      } else if (log && log.sloth) {
+        cls += ' done-dark';
+        icon = '·';
+      } else if (d === cur) {
+        cls += ' current';
+      }
       html += `<div class="${cls}">${icon}</div>`;
     }
     $('stamp-grid').innerHTML = html;
@@ -638,7 +652,7 @@
       state.resting = true;
       state.sick = false;
       const log = todayLog();
-      if (!log.stamp) log.stamp = 'nature';
+      if (!log.stamp) log.stamp = 'rest';
       SFX.clean(); shakeKeyring();
       toast(`🏖️ 휴식 신청! (남은 ${state.restPasses}회)`);
       updateUI();

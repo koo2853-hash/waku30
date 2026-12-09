@@ -465,6 +465,11 @@
   // ============================================================================
   // HIGH-CRAFT WAKU-BALL CANVAS RENDERER
   // ============================================================================
+  // ============================================================================
+  // MODERN EDITORIAL KAWAII RENDERER (Chiikawa × Mang-gom × Molang Aesthetic!)
+  // Soft warm-brown ink (#4A3B32), matte creamy pastels, wide chubby dumpling
+  // proportions, big sparkling eyes, minimal chic routine accessories.
+  // ============================================================================
   function drawWakuBall(ctx, cx, cy, opts) {
     const stats = opts.stats || { fire: 0, water: 0, nature: 0, career: 0 };
     const corruption = opts.corruption || 0;
@@ -473,245 +478,202 @@
     const resting = !!opts.resting;
     const sick = !!opts.sick;
     const happy = !!opts.happy;
-    const manualAcc = opts.accessory || 'none';
-    const baseRadius = opts.radius || 28;
+    const baseRadius = opts.radius || 30;
     const flipX = !!opts.flipX;
 
     const info = opts.persona || analyzePersonality(stats, corruption, day);
     const { traits, growth, primary } = info;
-    const scale = growth.current.scale;
+    const scale = 0.86 + (growth.current.lv - 1) * 0.028;
     const R = baseRadius * scale;
 
-    const shiverX = sick ? Math.sin(tick * 0.9) * 1.6 : 0;
-    const breath = resting ? Math.sin(tick * 0.05) * 0.025 : Math.sin(tick * 0.11) * 0.045;
-    const sx = (1 + breath) * (corruption >= 45 || sick ? 1.06 : 1);
-    const sy = (1 - breath) * (corruption >= 45 || sick ? 0.92 : 1);
-    const hoverY = (growth.current.lv >= 10 && !resting && !sick) ? Math.sin(tick * 0.08) * 4 : 0;
+    const INK = '#4A3B32'; // Soft warm cocoa outline (never harsh black!)
+    const shiverX = sick ? Math.sin(tick * 0.85) * 1.5 : 0;
+    const breath = resting ? Math.sin(tick * 0.05) * 0.02 : Math.sin(tick * 0.1) * 0.035;
+    const sx = (1 + breath) * (sick ? 1.04 : 1);
+    const sy = (1 - breath) * (sick ? 0.94 : 1);
+    const hoverY = (growth.current.lv >= 10 && !resting && !sick) ? Math.sin(tick * 0.08) * 3.5 : 0;
+
+    // Matte pastel body palette (editorial, zero garish gloss)
+    let fill = '#FFFDF9';
+    let shadowTint = '#F2EBE1';
+    if (sick) { fill = '#EEF6FF'; shadowTint = '#D7E8FA'; }
+    else if (corruption >= 55) { fill = '#F0EBF8'; shadowTint = '#DDD3F0'; }
+    else if (primary === 'fire' && growth.current.lv >= 3) { fill = '#FFF5F2'; shadowTint = '#FCE2DA'; }
+    else if (primary === 'water' && growth.current.lv >= 3) { fill = '#F2F8FF'; shadowTint = '#DCEBFF'; }
+    else if (primary === 'nature' && growth.current.lv >= 3) { fill = '#F3FCF6'; shadowTint = '#DAF4E3'; }
+    else if (primary === 'career' && growth.current.lv >= 3) { fill = '#FFFAF0'; shadowTint = '#FAECD0'; }
 
     ctx.save();
     ctx.translate(cx + shiverX, cy + hoverY);
 
-    // Shadow
-    ctx.fillStyle = 'rgba(36, 26, 56, 0.16)';
+    // Soft grounded oval shadow
+    ctx.fillStyle = 'rgba(74, 59, 50, 0.10)';
     ctx.beginPath();
-    ctx.ellipse(0, R + 6 - hoverY * 0.5, R * 0.9, Math.max(4, R * 0.2), 0, 0, Math.PI * 2);
+    ctx.ellipse(0, R * 0.94 - hoverY * 0.4, R * 0.96, R * 0.2, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Aura
-    if ((traits.hasAura || manualAcc === 'aura') && !sick) {
-      const pulse = 1 + Math.sin(tick * 0.1) * 0.08;
-      const auraGrad = ctx.createRadialGradient(0, 0, R * 0.5, 0, 0, R * 1.55 * pulse);
-      if (traits.isOmega || manualAcc === 'aura') {
-        auraGrad.addColorStop(0, 'rgba(255, 224, 102, 0.55)');
-        auraGrad.addColorStop(0.5, 'rgba(255, 140, 215, 0.35)');
-        auraGrad.addColorStop(1, 'rgba(130, 230, 255, 0)');
-      } else {
-        auraGrad.addColorStop(0, `${info.archetype.color}66`);
-        auraGrad.addColorStop(1, 'rgba(255,255,255,0)');
-      }
-      ctx.fillStyle = auraGrad;
+    // Subtle soft pastel halo aura (Lv.8+)
+    if (traits.hasAura && !sick) {
+      ctx.fillStyle = traits.isOmega ? 'rgba(255, 224, 130, 0.28)' : 'rgba(255, 182, 206, 0.22)';
       ctx.beginPath();
-      ctx.arc(0, 0, R * 1.55 * pulse, 0, Math.PI * 2);
+      ctx.arc(0, -R * 0.04, R * 1.38 + Math.sin(tick * 0.08) * 2, 0, Math.PI * 2);
       ctx.fill();
-    }
-
-    // Wings (Lv.11+)
-    if (traits.hasWings && !sick) {
-      const flap = Math.sin(tick * 0.16) * 4;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.strokeStyle = '#33284A';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(-R * 0.85, 0);
-      ctx.quadraticCurveTo(-R * 1.65, -R * 0.55 + flap, -R * 1.35, R * 0.25 + flap);
-      ctx.quadraticCurveTo(-R * 1.1, R * 0.35, -R * 0.85, R * 0.18);
-      ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(R * 0.85, 0);
-      ctx.quadraticCurveTo(R * 1.65, -R * 0.55 + flap, R * 1.35, R * 0.25 + flap);
-      ctx.quadraticCurveTo(R * 1.1, R * 0.35, R * 0.85, R * 0.18);
-      ctx.fill(); ctx.stroke();
     }
 
     ctx.save();
     ctx.scale(flipX ? -sx : sx, sy);
 
-    // Cute Routine-Adaptive Ears (gives fresh character silhouette!)
-    const earFill = sick ? '#DCEEFF' : info.bodyFill;
-    ctx.fillStyle = earFill;
-    ctx.strokeStyle = '#2A213C';
+    // Tiny stubby legs (Chiikawa / Mang-gom style)
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = INK;
     ctx.lineWidth = 2.4;
-    if (primary === 'water') {
-      // Pointy fox ears
-      ctx.beginPath(); ctx.moveTo(-R * 0.65, -R * 0.55); ctx.lineTo(-R * 0.88, -R * 1.25); ctx.lineTo(-R * 0.22, -R * 0.88); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(R * 0.65, -R * 0.55); ctx.lineTo(R * 0.88, -R * 1.25); ctx.lineTo(R * 0.22, -R * 0.88); ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else if (primary === 'nature') {
-      // Soft bunny ears
-      ctx.beginPath(); ctx.ellipse(-R * 0.42, -R * 1.12, R * 0.18, R * 0.38, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(R * 0.42, -R * 1.12, R * 0.18, R * 0.38, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-R * 0.36, R * 0.84, R * 0.19, R * 0.15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(R * 0.36, R * 0.84, R * 0.19, R * 0.15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Cute soft ears (matte, minimal)
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.5;
+    if (primary === 'nature') {
+      // Soft floppy bunny ears
+      ctx.beginPath(); ctx.ellipse(-R * 0.42, -R * 0.96, R * 0.17, R * 0.34, -0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(R * 0.42, -R * 0.96, R * 0.17, R * 0.34, 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     } else if (primary === 'career') {
-      // Perky cat ears
-      ctx.beginPath(); ctx.moveTo(-R * 0.72, -R * 0.52); ctx.lineTo(-R * 0.68, -R * 1.16); ctx.lineTo(-R * 0.2, -R * 0.88); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(R * 0.72, -R * 0.52); ctx.lineTo(R * 0.68, -R * 1.16); ctx.lineTo(R * 0.2, -R * 0.88); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Chic little cat ears
+      ctx.beginPath(); ctx.moveTo(-R * 0.72, -R * 0.44); ctx.quadraticCurveTo(-R * 0.76, -R * 1.02, -R * 0.28, -R * 0.78); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(R * 0.72, -R * 0.44); ctx.quadraticCurveTo(R * 0.76, -R * 1.02, R * 0.28, -R * 0.78); ctx.closePath(); ctx.fill(); ctx.stroke();
     } else {
-      // Chubby mochi bear ears (default & fire!)
-      ctx.beginPath(); ctx.arc(-R * 0.64, -R * 0.72, R * 0.26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(R * 0.64, -R * 0.72, R * 0.26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = sick ? '#B8D8F8' : info.cheekColor;
-      ctx.globalAlpha = 0.5;
-      ctx.beginPath(); ctx.arc(-R * 0.64, -R * 0.72, R * 0.13, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(R * 0.64, -R * 0.72, R * 0.13, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
+      // Iconic Chiikawa/Bear tiny round ears!
+      ctx.beginPath(); ctx.arc(-R * 0.66, -R * 0.66, R * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(R * 0.66, -R * 0.66, R * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = sick ? '#C6DEF8' : '#FFD4DF';
+      ctx.beginPath(); ctx.arc(-R * 0.66, -R * 0.66, R * 0.11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(R * 0.66, -R * 0.66, R * 0.11, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Feet
-    if (traits.hasArms) {
-      ctx.fillStyle = sick ? '#C6E2FF' : info.bodyShade;
-      ctx.strokeStyle = '#2A213C';
-      ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.ellipse(-R * 0.36, R * 0.92, R * 0.22, R * 0.14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(R * 0.36, R * 0.92, R * 0.22, R * 0.14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    }
-
-    // Fresh Squishy Mochi Pear-Round Body!
-    const bodyGrad = ctx.createRadialGradient(-R * 0.3, -R * 0.35, R * 0.1, 0, 0, R * 1.15);
-    bodyGrad.addColorStop(0, '#FFFFFF');
-    bodyGrad.addColorStop(0.55, sick ? '#E3F2FF' : info.bodyFill);
-    bodyGrad.addColorStop(1, sick ? '#BDD9F7' : info.bodyShade);
-
-    ctx.fillStyle = bodyGrad;
-    ctx.strokeStyle = '#2A213C';
-    ctx.lineWidth = 2.8;
+    // Wide Chubby Dumpling Body (Matte flat + soft bottom crescent shade)
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.moveTo(0, -R * 0.96);
-    ctx.bezierCurveTo(R * 0.88, -R * 0.96, R * 1.08, -R * 0.1, R * 1.04, R * 0.35);
-    ctx.bezierCurveTo(R * 0.98, R * 0.95, R * 0.45, R * 1.0, 0, R * 1.0);
-    ctx.bezierCurveTo(-R * 0.45, R * 1.0, -R * 0.98, R * 0.95, -R * 1.04, R * 0.35);
-    ctx.bezierCurveTo(-R * 1.08, -R * 0.1, -R * 0.88, -R * 0.96, 0, -R * 0.96);
+    ctx.moveTo(0, -R * 0.86);
+    ctx.bezierCurveTo(R * 0.86, -R * 0.86, R * 1.16, -R * 0.18, R * 1.12, R * 0.34);
+    ctx.bezierCurveTo(R * 1.06, R * 0.86, R * 0.56, R * 0.90, 0, R * 0.90);
+    ctx.bezierCurveTo(-R * 0.56, R * 0.90, -R * 1.06, R * 0.86, -R * 1.12, R * 0.34);
+    ctx.bezierCurveTo(-R * 1.16, -R * 0.18, -R * 0.86, -R * 0.86, 0, -R * 0.86);
     ctx.closePath();
     ctx.fill();
+
+    // Subtle matte bottom shadow inside body
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = shadowTint;
+    ctx.beginPath();
+    ctx.ellipse(0, R * 0.84, R * 1.15, R * 0.32, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Clean warm-brown contour stroke
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.6;
     ctx.stroke();
 
-    // Gloss highlight
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-    ctx.beginPath();
-    ctx.ellipse(-R * 0.36, -R * 0.44, R * 0.22, R * 0.11, -0.5, 0, Math.PI * 2);
-    ctx.fill();
+    // Tiny chubby arms resting on sides
+    ctx.fillStyle = fill;
+    ctx.beginPath(); ctx.ellipse(-R * 0.98, R * 0.24, R * 0.18, R * 0.13, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(R * 0.98, R * 0.24, R * 0.18, R * 0.13, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    // Sweatband
-    if (traits.hasSweatband && !sick && !resting) {
-      ctx.save();
-      ctx.beginPath(); ctx.arc(0, 0, R - 1, 0, Math.PI * 2); ctx.clip();
-      ctx.fillStyle = '#FF5252'; ctx.fillRect(-R, -R * 0.62, R * 2, R * 0.24);
-      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-R, -R * 0.52, R * 2, R * 0.05);
-      ctx.restore();
-    }
-
-    // Face
+    // FACE (Wide-set Chiikawa-inspired adorable proportions!)
     const eyeY = -R * 0.02;
-    const eyeX = R * 0.34;
-    const blinking = !resting && !sick && (tick % 160 > 153);
+    const eyeX = R * 0.39;
+    const blinking = !resting && !sick && (tick % 170 > 163);
 
-    if (traits.hasDarkCircles || sick) {
-      ctx.fillStyle = sick ? 'rgba(110, 155, 220, 0.45)' : 'rgba(105, 72, 168, 0.48)';
-      ctx.beginPath(); ctx.ellipse(-eyeX, eyeY + R * 0.15, R * 0.19, R * 0.09, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(eyeX, eyeY + R * 0.15, R * 0.19, R * 0.09, 0, 0, Math.PI * 2); ctx.fill();
-    } else {
-      ctx.fillStyle = info.cheekColor;
-      ctx.globalAlpha = 0.62;
-      ctx.beginPath(); ctx.ellipse(-R * 0.54, R * 0.18, R * 0.17, R * 0.1, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(R * 0.54, R * 0.18, R * 0.17, R * 0.1, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
+    // Soft rosy blush ovals right under eyes
+    if (!sick) {
+      ctx.fillStyle = corruption >= 45 ? 'rgba(155, 130, 195, 0.38)' : 'rgba(255, 152, 178, 0.55)';
+      ctx.beginPath(); ctx.ellipse(-eyeX - R * 0.14, eyeY + R * 0.22, R * 0.19, R * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(eyeX + R * 0.14, eyeY + R * 0.22, R * 0.19, R * 0.11, 0, 0, Math.PI * 2); ctx.fill();
     }
 
-    ctx.strokeStyle = '#2A213C';
-    ctx.fillStyle = '#2A213C';
-    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = INK;
+    ctx.fillStyle = INK;
+    ctx.lineWidth = 2.3;
     ctx.lineCap = 'round';
 
     if (resting) {
-      // Cute pastel sleep mask!
-      ctx.fillStyle = '#9E8CFF';
-      ctx.beginPath(); ctx.roundRect(-R * 0.72, eyeY - R * 0.22, R * 1.44, R * 0.42, 10); ctx.fill(); ctx.stroke();
+      // Minimalist lavender sleep mask
+      ctx.fillStyle = '#B8A8F8';
+      ctx.beginPath(); ctx.roundRect(-R * 0.72, eyeY - R * 0.2, R * 1.44, R * 0.38, 11); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = '#FFF'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(-eyeX, eyeY + 1, R * 0.11, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-      ctx.beginPath(); ctx.arc(eyeX, eyeY + 1, R * 0.11, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-eyeX, eyeY + 1, R * 0.1, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(eyeX, eyeY + 1, R * 0.1, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
     } else if (sick) {
-      // Dizzy > < sick eyes!
+      // Teary > < eyes + soft blue ice pack + thermometer
       ctx.beginPath(); ctx.moveTo(-eyeX - 5, eyeY - 4); ctx.lineTo(-eyeX + 3, eyeY); ctx.lineTo(-eyeX - 5, eyeY + 4); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(eyeX + 5, eyeY - 4); ctx.lineTo(eyeX - 3, eyeY); ctx.lineTo(eyeX + 5, eyeY + 4); ctx.stroke();
-    } else if (happy || traits.hasHealingSmile) {
-      ctx.beginPath(); ctx.arc(-eyeX, eyeY + R * 0.04, R * 0.13, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
-      ctx.beginPath(); ctx.arc(eyeX, eyeY + R * 0.04, R * 0.13, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+      ctx.fillStyle = '#9AD9FF';
+      ctx.beginPath(); ctx.ellipse(0, -R * 0.66, R * 0.42, R * 0.16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (happy) {
+      ctx.beginPath(); ctx.arc(-eyeX, eyeY + 2, R * 0.14, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(eyeX, eyeY + 2, R * 0.14, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
     } else if (blinking) {
-      ctx.beginPath(); ctx.moveTo(-eyeX - R * 0.1, eyeY); ctx.lineTo(-eyeX + R * 0.1, eyeY); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(eyeX - R * 0.1, eyeY); ctx.lineTo(eyeX + R * 0.1, eyeY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-eyeX - R * 0.11, eyeY); ctx.lineTo(-eyeX + R * 0.11, eyeY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(eyeX - R * 0.11, eyeY); ctx.lineTo(eyeX + R * 0.11, eyeY); ctx.stroke();
     } else {
-      const er = R * 0.14;
-      ctx.beginPath(); ctx.arc(-eyeX, eyeY, er, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(eyeX, eyeY, er, 0, Math.PI * 2); ctx.fill();
-      // Twin kawaii eye sparkles!
-      ctx.fillStyle = traits.hasStarEyes ? '#FFE047' : '#FFFFFF';
-      ctx.beginPath(); ctx.arc(-eyeX - er * 0.28, eyeY - er * 0.28, er * 0.42, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(eyeX - er * 0.28, eyeY - er * 0.28, er * 0.42, 0, Math.PI * 2); ctx.fill();
+      // Big sparkly vertical oval Chiikawa eyes!
+      const rx = R * 0.14, ry = R * 0.17;
+      ctx.fillStyle = '#3B2D26';
+      ctx.beginPath(); ctx.ellipse(-eyeX, eyeY, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(eyeX, eyeY, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      // Upper crisp white highlight
       ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath(); ctx.arc(-eyeX + er * 0.28, eyeY + er * 0.26, er * 0.2, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(eyeX + er * 0.28, eyeY + er * 0.26, er * 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-eyeX - rx * 0.2, eyeY - ry * 0.34, rx * 0.42, ry * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(eyeX - rx * 0.2, eyeY - ry * 0.34, rx * 0.42, ry * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+      // Lower warm amber/white tiny crescent shine
+      ctx.fillStyle = traits.hasStarEyes ? '#FFE066' : 'rgba(255,255,255,0.75)';
+      ctx.beginPath(); ctx.arc(-eyeX + rx * 0.18, eyeY + ry * 0.36, rx * 0.24, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(eyeX + rx * 0.18, eyeY + ry * 0.36, rx * 0.24, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Mouth + Thermometer when sick
-    ctx.strokeStyle = '#2A213C';
-    ctx.lineWidth = 2.2;
+    // Tiny cute mouth
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.1;
     if (sick) {
-      ctx.beginPath(); ctx.arc(0, R * 0.22, R * 0.09, 0, Math.PI * 2); ctx.stroke();
-      // Thermometer sticking out
+      ctx.beginPath(); ctx.arc(0, R * 0.18, R * 0.08, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#FFF';
-      ctx.beginPath(); ctx.roundRect(R * 0.05, R * 0.16, R * 0.55, R * 0.12, 3); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#FF4E5B';
-      ctx.fillRect(R * 0.08, R * 0.19, R * 0.25, R * 0.06);
-      // Ice pack on forehead!
-      ctx.fillStyle = '#70D6FF';
-      ctx.beginPath(); ctx.ellipse(0, -R * 0.72, R * 0.42, R * 0.16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    } else if (resting) {
-      ctx.beginPath(); ctx.arc(0, R * 0.22, R * 0.09, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(R * 0.04, R * 0.12, R * 0.5, R * 0.11, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FF6B78'; ctx.fillRect(R * 0.07, R * 0.15, R * 0.22, R * 0.05);
     } else if (happy) {
-      ctx.fillStyle = '#FF7FA8';
-      ctx.beginPath(); ctx.arc(0, R * 0.15, R * 0.16, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FF99B4';
+      ctx.beginPath(); ctx.arc(0, R * 0.12, R * 0.14, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
     } else {
-      // Cute cat-like w mouth
       ctx.beginPath();
-      ctx.arc(-R * 0.07, R * 0.15, R * 0.07, 0.1 * Math.PI, 0.9 * Math.PI);
-      ctx.arc(R * 0.07, R * 0.15, R * 0.07, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.arc(-R * 0.06, R * 0.11, R * 0.065, 0.12 * Math.PI, 0.9 * Math.PI);
+      ctx.arc(R * 0.06, R * 0.11, R * 0.065, 0.12 * Math.PI, 0.9 * Math.PI);
       ctx.stroke();
     }
 
-    if (traits.hasGlasses && !resting && manualAcc !== 'shades') {
-      ctx.strokeStyle = '#D99B26';
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(-eyeX, eyeY, R * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(eyeX, eyeY, R * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-eyeX + R * 0.22, eyeY); ctx.lineTo(eyeX - R * 0.22, eyeY); ctx.stroke();
+    // Minimalist Chic Routine Traits (clean, never cluttered!)
+    if (traits.hasGlasses && !resting) {
+      ctx.strokeStyle = '#B88346';
+      ctx.lineWidth = 1.9;
+      ctx.beginPath(); ctx.arc(-eyeX, eyeY, R * 0.23, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(eyeX, eyeY, R * 0.23, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-eyeX + R * 0.23, eyeY); ctx.lineTo(eyeX - R * 0.23, eyeY); ctx.stroke();
     }
-
     if (traits.hasSprout && !sick) {
-      ctx.strokeStyle = '#2A213C'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, -R * 0.96); ctx.lineTo(0, -R - 10); ctx.stroke();
-      ctx.fillStyle = '#5CE08A';
-      ctx.beginPath(); ctx.ellipse(-7, -R - 11, 7, 4, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(7, -R - 11, 7, 4, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, -R * 0.86); ctx.lineTo(0, -R * 1.12); ctx.stroke();
+      ctx.fillStyle = '#7EE09B';
+      ctx.beginPath(); ctx.ellipse(-7, -R * 1.14, 7, 4, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(7, -R * 1.14, 7, 4, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (traits.hasSweatband && !sick && !resting) {
+      // Minimal sporty knit band
+      ctx.fillStyle = '#FF7675';
+      ctx.beginPath(); ctx.roundRect(-R * 0.72, -R * 0.74, R * 1.44, R * 0.2, 6); ctx.fill(); ctx.stroke();
     }
-
-    if (traits.hasCrown && !sick && manualAcc === 'none') {
-      drawCrown(ctx, 0, -R - 2, R * 0.44);
-    }
-
-    if (traits.hasArms) {
-      ctx.fillStyle = earFill;
-      ctx.strokeStyle = '#2A213C';
-      ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.ellipse(-R * 0.96, R * 0.16, R * 0.22, R * 0.16, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(R * 0.96, R * 0.16, R * 0.22, R * 0.16, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (traits.hasCrown && !sick) {
+      drawCrown(ctx, 0, -R * 0.92, R * 0.36);
     }
 
     ctx.restore();
